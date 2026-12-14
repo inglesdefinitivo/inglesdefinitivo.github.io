@@ -14,8 +14,8 @@
   // Link de afiliado. Os parâmetros utm_* e gclid da visita são repassados para a Eduzz.
   const LINK_BASE = "https://edzz.la/LHH7B?a=91091290";
   // ID da tag do Google Ads (ex.: "AW-123456789") e rótulo da conversão de clique. Vazio = desligado.
-  const GADS_ID = "";
-  const GADS_CLICK_LABEL = "";
+  const GADS_ID = "AW-18634641894";
+  const GADS_CLICK_LABEL = "lLbtCJDypMwdEOaj2LVF";
 </script>
 
 <!-- Meta Pixel (só PageView, para remarketing) -->
@@ -230,7 +230,7 @@ fbq('track', 'PageView');
   document.querySelectorAll('[data-cta]').forEach(a=>{
     a.href = href; a.rel = 'nofollow sponsored';
     a.addEventListener('click',()=>{
-      if(GADS_ID && GADS_CLICK_LABEL && window.gtag) gtag('event','conversion',{send_to:GADS_ID+'/'+GADS_CLICK_LABEL});
+      if(GADS_ID && GADS_CLICK_LABEL && window.gtag) gtag('event','conversion',{send_to:GADS_ID+'/'+GADS_CLICK_LABEL, value:1.0, currency:'BRL', transport_type:'beacon'});
     });
   });
 
