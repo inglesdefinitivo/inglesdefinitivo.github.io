@@ -46,6 +46,9 @@ fbq('track', 'PageView');
   .video .play span::after{content:"";border-left:22px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:5px}
   .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .caption{color:var(--muted);font-size:13px;margin-top:8px}
+  .offer-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--card);border:1px solid #3a4580;border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:15px}
+  .offer-strip b{color:var(--accent)}
+  .offer-strip a{color:var(--accent);font-weight:800;text-decoration:none;white-space:nowrap}
   section{padding:30px 0;border-bottom:1px solid var(--line)}
   h2{font-size:24px;line-height:1.25;margin-bottom:14px}
   p{margin-bottom:14px}
@@ -86,6 +89,7 @@ fbq('track', 'PageView');
     <div class="kicker">Review · atualizado em dezembro de 2026</div>
     <h1>Beway vale a pena? Fiz a primeira aula e mostro como é por dentro</h1>
     <p class="byline">Por <b>Derick Andrade</b>, do canal Derick LF Andrade no YouTube</p>
+    <div class="offer-strip"><span><b>Oferta de Natal:</b> 12x de R$ 30,72 ou R$ 297 à vista · compre 1 e ganhe +1 · 7 dias de garantia</span><a href="#oferta">Ver a oferta ↓</a></div>
 
     <div class="video" id="video" role="button" aria-label="Assistir ao review no YouTube">
       <img src="https://i.ytimg.com/vi/EWSg6k-lJHw/hqdefault.jpg" alt="Miniatura do vídeo: Método Beway do Jonas Bressan vale a pena? Fiz a primeira aula" loading="eager" width="480" height="360">
@@ -97,11 +101,11 @@ fbq('track', 'PageView');
 
 <main class="wrap">
 
-  <section>
+  <section id="vale-a-pena">
     <h2>Resposta rápida</h2>
     <p class="verdict">Para mim, <b>vale a pena</b> se você já tentou aprender inglês, entende um pouco, mas <b>trava na hora de falar</b>. O material é completo, a aula é dinâmica e dá para tirar dúvida direto com o professor.</p>
     <p>Abaixo eu conto o que vi por dentro, para quem eu acho que o curso <b>não</b> serve, e como está a oferta agora.</p>
-    <a class="cta" data-cta href="#">Ver a oferta de Natal do Beway 2.0 →<small>Você vai para a página oficial do curso</small></a>
+    <a class="cta" data-cta data-pos="topo" href="#">Ver a oferta de Natal do Beway 2.0 →<small>Você vai para a página oficial do curso</small></a>
   </section>
 
   <section>
@@ -110,7 +114,7 @@ fbq('track', 'PageView');
     <p>Hoje o curso está na versão <b>Beway 2.0</b>, com <b>mais de 150 aulas</b>, do iniciante ao conversacional.</p>
   </section>
 
-  <section>
+  <section id="dentro">
     <h2>O que eu vi por dentro</h2>
     <div class="grid2">
       <div class="box">
@@ -181,12 +185,12 @@ fbq('track', 'PageView');
         <li>7 dias de garantia</li>
       </ul>
       <p class="price">De <s>R$ 597</s> por<b>12x de R$ 30,72</b>ou R$ 297 à vista</p>
-      <a class="cta" data-cta href="#">Quero ver a oferta →<small>Página oficial do Beway · compra segura</small></a>
+      <a class="cta" data-cta data-pos="oferta" href="#">Quero ver a oferta →<small>Página oficial do Beway · compra segura</small></a>
       <p class="note">Condição de fim de ano por tempo limitado. Confira o preço final na página oficial antes de comprar.</p>
     </div>
   </section>
 
-  <section>
+  <section id="faq">
     <h2>Perguntas frequentes</h2>
     <details><summary>O Beway serve para iniciante?</summary><p>Sim. São mais de 150 aulas, começando do iniciante até o nível conversacional.</p></details>
     <details><summary>Por quanto tempo tenho acesso?</summary><p>3 anos, para estudar no seu ritmo.</p></details>
@@ -200,7 +204,7 @@ fbq('track', 'PageView');
   <section>
     <h2>Minha conclusão</h2>
     <p>Depois da primeira aula, minha avaliação foi: <b>aprovado</b>. O material é muito bem feito e o professor explica de um jeito fácil de acompanhar. Se você está disposto a praticar um pouco todos os dias, eu recomendo.</p>
-    <a class="cta" data-cta href="#">Ver a oferta do Beway 2.0 →<small>Você vai para a página oficial do curso</small></a>
+    <a class="cta" data-cta data-pos="final" href="#">Ver a oferta do Beway 2.0 →<small>Você vai para a página oficial do curso</small></a>
   </section>
 
   <footer>
@@ -209,17 +213,61 @@ fbq('track', 'PageView');
   </footer>
 </main>
 
-<div class="sticky" id="sticky"><a class="cta" data-cta href="#">Ver a oferta de Natal →</a></div>
+<div class="sticky" id="sticky"><a class="cta" data-cta data-pos="fixo" href="#">Ver a oferta de Natal →</a></div>
 
 <script>
 (function(){
-  // Monta o link de afiliado repassando utm_* e gclid da visita
+  // Atribuição: utm_* e gclid/gbraid/wbraid da visita são guardados por 90 dias
+  // e reaproveitados em visitas seguintes sem parâmetros (ex.: retorno direto).
+  // Parâmetros da visita atual sempre vencem os guardados.
+  const CHAVE_ATRIBUICAO = 'beway-atribuicao-v1';
+  const VALIDADE_MS = 90 * 24 * 60 * 60 * 1000;
+  function limparValor(v){
+    return String(v || '').replace(/[^A-Za-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  // utm_content do link de saída: posicao[__utm_content_original]__gclid
+  // A Eduzz registra UTMs no relatório de vendas, mas pode descartar o gclid
+  // puro; codificado no utm_content, ele aparece na venda e permite importar
+  // a compra de volta para o Google Ads (conversão offline).
+  function montarHref(atribuicao, posicao){
+    const out = new URL(LINK_BASE);
+    let hasUtm = false;
+    Object.keys(atribuicao).forEach(k=>{
+      if(k.startsWith('utm_')) hasUtm = true;
+      if(k !== 'utm_content') out.searchParams.set(k, atribuicao[k]);
+    });
+    if(!hasUtm){ out.searchParams.set('utm_source','site'); out.searchParams.set('utm_medium','review'); }
+    const partes = [posicao];
+    const conteudoOriginal = limparValor(atribuicao.utm_content);
+    if(conteudoOriginal) partes.push(conteudoOriginal);
+    const clickId = limparValor(atribuicao.gclid || atribuicao.gbraid || atribuicao.wbraid);
+    if(clickId) partes.push(clickId);
+    out.searchParams.set('utm_content', partes.join('__'));
+    // "Encaminhar UTMs do link para a URL do produtor" da Eduzz: o
+    // interruptor do painel não salva na conta, ele só gera a URL com
+    // redirecionar=S. Sem esse parâmetro no link final, as UTMs podem não
+    // ser encaminhadas até o checkout.
+    out.searchParams.set('redirecionar', 'S');
+    return out.toString();
+  }
+  function lerAtribuicaoGuardada(){
+    try{
+      const bruto = localStorage.getItem(CHAVE_ATRIBUICAO);
+      if(!bruto) return {};
+      const dados = JSON.parse(bruto);
+      if(!dados || typeof dados !== 'object' || !dados.params || typeof dados.params !== 'object') return {};
+      if(Date.now() - dados.guardadoEm > VALIDADE_MS) return {};
+      return dados.params;
+    }catch(e){ return {}; }
+  }
+  function guardarAtribuicao(params){
+    try{ localStorage.setItem(CHAVE_ATRIBUICAO, JSON.stringify({guardadoEm: Date.now(), params: params})); }catch(e){}
+  }
   const q = new URLSearchParams(location.search);
-  const out = new URL(LINK_BASE);
-  let hasUtm = false;
-  q.forEach((v,k)=>{ if(/^utm_|^gclid$|^gbraid$|^wbraid$/.test(k)){ out.searchParams.set(k,v); if(k.startsWith('utm_')) hasUtm = true; } });
-  if(!hasUtm){ out.searchParams.set('utm_source','site'); out.searchParams.set('utm_medium','review'); }
-  const href = out.toString();
+  const atuais = {};
+  q.forEach((v,k)=>{ if(/^utm_|^gclid$|^gbraid$|^wbraid$/.test(k)) atuais[k] = v; });
+  const atribuicao = Object.assign({}, lerAtribuicaoGuardada(), atuais);
+  if(Object.keys(atuais).length) guardarAtribuicao(atribuicao);
 
   // Tag do Google Ads (só carrega se o ID estiver preenchido)
   if(GADS_ID){
@@ -228,9 +276,11 @@ fbq('track', 'PageView');
   }
 
   document.querySelectorAll('[data-cta]').forEach(a=>{
-    a.href = href; a.rel = 'nofollow sponsored';
+    const posicao = a.getAttribute('data-pos') || 'cta';
+    a.href = montarHref(atribuicao, posicao); a.rel = 'nofollow sponsored';
     a.addEventListener('click',()=>{
       if(GADS_ID && GADS_CLICK_LABEL && window.gtag) gtag('event','conversion',{send_to:GADS_ID+'/'+GADS_CLICK_LABEL, value:1.0, currency:'BRL', transport_type:'beacon'});
+      if(typeof window.fbq === 'function') fbq('trackCustom','CliqueOferta',{posicao: posicao});
     });
   });
 
