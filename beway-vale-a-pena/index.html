@@ -291,6 +291,7 @@ fbq('track', 'PageView');
     a.addEventListener('click',()=>{
       if(GADS_ID && GADS_CLICK_LABEL && window.gtag) gtag('event','conversion',{send_to:GADS_ID+'/'+GADS_CLICK_LABEL, value:1.0, currency:'BRL', transport_type:'beacon'});
       if(typeof window.fbq === 'function') fbq('trackCustom','CliqueOferta',{posicao: posicao});
+      if(window.goatcounter && goatcounter.count) goatcounter.count({path:'clique-oferta-'+posicao, title:'Clique na oferta ('+posicao+')', event:true});
     });
   });
 
@@ -305,5 +306,10 @@ fbq('track', 'PageView');
   addEventListener('scroll',()=>st.classList.toggle('show', scrollY > 700),{passive:true});
 })();
 </script>
+
+<!-- GoatCounter: visitas reais (sem depender de consentimento de cookie) +
+     evento clique-oferta-<posicao> nos botões de saída. Mesmo padrão do
+     Cozinho ao Domingo. Painel: https://inglesdefinitivo.goatcounter.com -->
+<script data-goatcounter="https://inglesdefinitivo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
