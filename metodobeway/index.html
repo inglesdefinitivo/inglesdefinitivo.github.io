@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Método BeWay — Inglês sem Travar</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script data-goatcounter="https://inglesdefinitivo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 (function(){
   var base = "https://edzz.la/LHH7B?a=91091290";
@@ -11,7 +12,19 @@
   if(!qs.has("utm_source")) qs.set("utm_source","instagram");
   if(!qs.has("utm_medium")) qs.set("utm_medium","bio");
   if(!qs.has("utm_campaign")) qs.set("utm_campaign","metodobeway");
-  location.replace(base + "&" + qs.toString());
+  var dest = base + "&" + qs.toString();
+  function go(){ location.replace(dest); }
+  var sent = false;
+  function ping(){
+    if(sent) return; sent = true;
+    try{
+      var img = new Image();
+      img.onload = go; img.onerror = go;
+      img.src = "https://inglesdefinitivo.goatcounter.com/count?p=" + encodeURIComponent("/metodobeway/") + "&t=" + encodeURIComponent("Clique bio metodobeway") + "&r=" + encodeURIComponent(document.referrer||"") + "&rnd=" + Math.random();
+      setTimeout(go, 600);
+    }catch(e){ go(); }
+  }
+  ping();
 })();
 </script>
 </head>
